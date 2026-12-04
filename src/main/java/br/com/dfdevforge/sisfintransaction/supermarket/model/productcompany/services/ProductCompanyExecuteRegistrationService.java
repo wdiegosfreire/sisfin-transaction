@@ -175,6 +175,7 @@ public class ProductCompanyExecuteRegistrationService extends ProductCompanyBase
 
 	private ProductCompanyEntity buildProductCompanyFromTaxCoupon(JsonNode itemNode) {
 		String code = this.readText(itemNode, "code");
+		String codeEan = this.readText(itemNode, "codeEan");
 		String description = this.readText(itemNode, "description");
 
 		if (code == null || description == null)
@@ -182,6 +183,7 @@ public class ProductCompanyExecuteRegistrationService extends ProductCompanyBase
 
 		ProductCompanyEntity productCompany = new ProductCompanyEntity();
 		productCompany.setCode(code);
+		productCompany.setCodeEan(codeEan);
 		productCompany.setDescription(description);
 		productCompany.setCompany(this.company);
 		productCompany.setUserIdentity(this.productCompanyParam.getUserIdentity());

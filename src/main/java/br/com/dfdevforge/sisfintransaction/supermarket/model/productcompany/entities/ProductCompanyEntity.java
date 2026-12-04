@@ -38,6 +38,9 @@ public class ProductCompanyEntity extends BaseEntity implements UserOwnedEntity 
 	@Column(name = "pco_code")
 	private String code;
 
+	@Column(name = "pco_code_ean")
+	private String codeEan;
+
 	@Column(name = "pco_description")
 	private String description;
 
