@@ -146,7 +146,7 @@ public class ProductCompanyExecuteRegistrationService extends ProductCompanyBase
 
 		ProductCompanyEntity productCompanyFound = this.productCompanyRepository.findFirstByCodeAndCompanyAndUserIdentity(productCompany.getCode(), productCompany.getCompany(), productCompany.getUserIdentity());
 
-		if (productCompanyFound != null && productCompanyFound.getCodeEan() != null)
+		if (productCompanyFound != null)
 			return productCompanyFound;
 
 		this.standardizeData(productCompany);
