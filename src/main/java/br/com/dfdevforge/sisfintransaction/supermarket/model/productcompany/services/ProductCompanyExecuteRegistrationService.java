@@ -147,10 +147,18 @@ public class ProductCompanyExecuteRegistrationService extends ProductCompanyBase
 		ProductCompanyEntity productCompanyFound = this.productCompanyRepository.findFirstByCodeAndCompanyAndUserIdentity(productCompany.getCode(), productCompany.getCompany(), productCompany.getUserIdentity());
 
 		if (productCompanyFound != null)
-			return productCompanyFound;
+			return this.updateCodeEanIfMissing(productCompanyFound, productCompany);
 
 		this.standardizeData(productCompany);
 		return this.productCompanyRepository.save(productCompany);
+	}
+
+	private ProductCompanyEntity updateCodeEanIfMissing(ProductCompanyEntity productCompanyFound, ProductCompanyEntity productCompany) {
+		if (StringUtils.isNotBlank(productCompanyFound.getCodeEan()) || StringUtils.isBlank(productCompany.getCodeEan()))
+			return productCompanyFound;
+
+		productCompanyFound.setCodeEan(productCompany.getCodeEan());
+		return this.productCompanyRepository.save(productCompanyFound);
 	}
 
 	private void checkRequiredFields(ProductCompanyEntity productCompany) throws RequiredFieldNotFoundException {
