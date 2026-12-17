@@ -2,7 +2,6 @@ package br.com.dfdevforge.sisfintransaction.queryapi.productinfo.resources;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,19 +12,16 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.dfdevforge.sisfintransaction.commons.exceptions.BaseException;
 import br.com.dfdevforge.sisfintransaction.queryapi.productinfo.dtos.ProductInfoDto;
 import br.com.dfdevforge.sisfintransaction.queryapi.productinfo.services.ProductInfoQueryService;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Camada REST somente leitura de ProductInfo, para chamadas secundarias de tela.
  */
 @RestController
 @RequestMapping(value = "/api/v1/product-infos")
+@RequiredArgsConstructor
 public class ProductInfoApiResource {
 	private final ProductInfoQueryService productInfoQueryService;
-
-	@Autowired
-	public ProductInfoApiResource(ProductInfoQueryService productInfoQueryService) {
-		this.productInfoQueryService = productInfoQueryService;
-	}
 
 	@GetMapping
 	public ResponseEntity<List<ProductInfoDto>> findAll(@RequestParam(required = false) String productCategoryIdentity) throws BaseException {

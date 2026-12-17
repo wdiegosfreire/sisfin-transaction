@@ -2,7 +2,6 @@ package br.com.dfdevforge.sisfintransaction.queryapi.account.resources;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.dfdevforge.sisfintransaction.commons.exceptions.BaseException;
 import br.com.dfdevforge.sisfintransaction.queryapi.account.dtos.AccountDto;
 import br.com.dfdevforge.sisfintransaction.queryapi.account.services.AccountQueryService;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Camada REST somente leitura de Account, para chamadas secundarias de tela (ex.: combos dependentes).
@@ -20,13 +20,9 @@ import br.com.dfdevforge.sisfintransaction.queryapi.account.services.AccountQuer
  */
 @RestController
 @RequestMapping(value = "/api/v1/accounts")
+@RequiredArgsConstructor
 public class AccountApiResource {
 	private final AccountQueryService accountQueryService;
-
-	@Autowired
-	public AccountApiResource(AccountQueryService accountQueryService) {
-		this.accountQueryService = accountQueryService;
-	}
 
 	@GetMapping
 	public ResponseEntity<List<AccountDto>> findAll(@RequestParam(required = false) Integer level) throws BaseException {

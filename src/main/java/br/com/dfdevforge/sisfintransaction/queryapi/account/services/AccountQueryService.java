@@ -4,7 +4,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +15,7 @@ import br.com.dfdevforge.sisfintransaction.queryapi.account.dtos.AccountDto;
 import br.com.dfdevforge.sisfintransaction.transaction.model.account.entities.AccountEntity;
 import br.com.dfdevforge.sisfintransaction.transaction.model.account.repositories.AccountRepository;
 import br.com.dfdevforge.sisfintransaction.transaction.model.account.repositories.AccountRepositoryCustomized;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Consultas de Account para a camada REST (/api/v1/accounts).
@@ -24,18 +24,13 @@ import br.com.dfdevforge.sisfintransaction.transaction.model.account.repositorie
  */
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class AccountQueryService {
 	private static final int MIN_LEVEL = 1;
 	private static final int MAX_LEVEL = 3;
 
 	private final AccountRepository accountRepository;
 	private final AccountRepositoryCustomized accountRepositoryCustomized;
-
-	@Autowired
-	public AccountQueryService(AccountRepository accountRepository, AccountRepositoryCustomized accountRepositoryCustomized) {
-		this.accountRepository = accountRepository;
-		this.accountRepositoryCustomized = accountRepositoryCustomized;
-	}
 
 	public List<AccountDto> findAll() throws UserUnauthorizedException {
 		return toDtoList(this.accountRepository.findByUserIdentityOrderByLevel(this.authenticatedUserIdentity()));

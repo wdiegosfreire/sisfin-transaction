@@ -3,7 +3,6 @@ package br.com.dfdevforge.sisfintransaction.queryapi.productinfo.services;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +15,7 @@ import br.com.dfdevforge.sisfintransaction.supermarket.model.productcategory.rep
 import br.com.dfdevforge.sisfintransaction.supermarket.model.productinfo.entities.ProductInfoEntity;
 import br.com.dfdevforge.sisfintransaction.supermarket.model.productinfo.repositories.ProductInfoRepository;
 import br.com.dfdevforge.sisfintransaction.supermarket.model.productinfo.repositories.ProductInfoRepositorySelectByProductCategory;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Consultas de ProductInfo para a camada REST (/api/v1/product-infos).
@@ -23,17 +23,11 @@ import br.com.dfdevforge.sisfintransaction.supermarket.model.productinfo.reposit
  */
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class ProductInfoQueryService {
 	private final ProductInfoRepository productInfoRepository;
 	private final ProductInfoRepositorySelectByProductCategory productInfoRepositorySelectByProductCategory;
 	private final ProductCategoryRepository productCategoryRepository;
-
-	@Autowired
-	public ProductInfoQueryService(ProductInfoRepository productInfoRepository, ProductInfoRepositorySelectByProductCategory productInfoRepositorySelectByProductCategory, ProductCategoryRepository productCategoryRepository) {
-		this.productInfoRepository = productInfoRepository;
-		this.productInfoRepositorySelectByProductCategory = productInfoRepositorySelectByProductCategory;
-		this.productCategoryRepository = productCategoryRepository;
-	}
 
 	public List<ProductInfoDto> findAll() throws UserUnauthorizedException {
 		return toDtoList(this.productInfoRepository.findByUserIdentityOrderByOrderAsc(this.authenticatedUserIdentity()));
