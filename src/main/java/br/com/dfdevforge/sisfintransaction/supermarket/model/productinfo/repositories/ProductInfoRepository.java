@@ -11,6 +11,7 @@ import br.com.dfdevforge.sisfintransaction.supermarket.model.productinfo.entitie
 @Repository
 public interface ProductInfoRepository extends JpaRepository<ProductInfoEntity, String> {
 	public ProductInfoEntity findByIdentity(String identity);
+	public ProductInfoEntity findByIdentityAndUserIdentity(String identity, Long userIdentity);
 	public List<ProductInfoEntity> findByUserIdentityOrderByOrderAsc(Long userIdentity);
 	public List<ProductInfoEntity> findByProductAndUserIdentityOrderByOrderAsc(ProductEntity product, Long userIdentity);
 }

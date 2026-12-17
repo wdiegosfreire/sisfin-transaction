@@ -13,9 +13,14 @@ import br.com.dfdevforge.sisfintransaction.commons.utils.Utils;
 
 @ControllerAdvice
 public class ResourceExceptionHandler {
-	@ExceptionHandler({DataForEditionNotFoundException.class, DataForExclusionNotFoundException.class})
+	@ExceptionHandler({DataForEditionNotFoundException.class, DataForExclusionNotFoundException.class, ResourceNotFoundException.class})
 	public ResponseEntity<String> httpNotFoundExceptionHandler(HttpStatusNotFound exception, HttpServletRequest request) {
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
+	}
+
+	@ExceptionHandler({InvalidRequestParameterException.class})
+	public ResponseEntity<String> httpBadRequestExceptionHandler(HttpStatusBadRequest exception, HttpServletRequest request) {
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(exception.getMessage());
 	}
 
 	@ExceptionHandler({Exception.class})
