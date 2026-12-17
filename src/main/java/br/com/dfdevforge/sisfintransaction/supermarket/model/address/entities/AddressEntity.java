@@ -37,6 +37,9 @@ public class AddressEntity extends BaseEntity implements UserOwnedEntity {
 	@Column(name = "add_number")
 	private String number;
 
+	@Column(name = "add_complement")
+	private String complement;
+
 	@Column(name = "add_neighborhood")
 	private String neighborhood;
 

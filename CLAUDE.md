@@ -53,6 +53,33 @@ Cross-cutting code lives in `commons/`: `BaseEntity`, `BaseException`, `BaseServ
 
 **Health check**: `GET /imrunning` (`ImRunning.java`) reports name/profile/version/timestamp, and additionally dumps all `SISFIN_*` env vars when `SISFIN_BACKEND_DEBUG_ACTIVATED=true`.
 
+## REST query layer (`queryapi`, `/api/v1/...`)
+
+Read-only `GET` endpoints for secondary screen calls (e.g. a dependent combo that today forces a full `accessEdition`/`accessRegistration` reload). It lives **beside** the legacy screen-command layer and never replaces or changes it: insert/update/delete stay in the legacy `POST` endpoints. The reference implementation is the Account pilot in `queryapi/account/` — copy it when adding a new domain.
+
+**Structure** — one folder per domain directly under `br.com.dfdevforge.sisfintransaction.queryapi`, with **no** group level: it is `queryapi/productinfo/`, never `queryapi/supermarket/productinfo/` (the legacy `statement`/`transaction`/`supermarket` grouping is not mirrored). Examples: `queryapi/account/`, `queryapi/productinfo/`.
+
+```
+queryapi/<domain>/
+├── resources/<Domain>ApiResource.java   @RestController @RequestMapping("/api/v1/<domains>") @RequiredArgsConstructor
+├── services/<Domain>QueryService.java   @Service @Transactional(readOnly = true) @RequiredArgsConstructor
+└── dtos/<Domain>Dto.java                Lombok @Value + static from(<Domain>Entity)
+```
+
+**Rules for each new API:**
+
+1. **Reuse, don't duplicate**: entities and repositories stay in the legacy `<group>/model/<domain>/{entities,repositories}` packages. If a query is missing, add it there (e.g. `AccountRepository.findByIdentityAndUserIdentity`).
+2. **URLs**: plural nouns, no verbs. Collections at `/api/v1/<domains>` (filters as `@RequestParam`, e.g. `?level=1`), one record at `/{identity}`, related records as sub-resources (e.g. `/{identity}/children`).
+3. **Dependency injection**: Lombok `@RequiredArgsConstructor` on the class + dependencies as `private final` fields — no hand-written constructor, no `@Autowired` (Spring injects through the single generated constructor). A dependency field that is not `final` is silently left out and stays `null`. Only in `queryapi`: the legacy layer keeps its explicit `@Autowired` constructors, don't convert them.
+4. **Resource**: thin, `throws BaseException`, returns `ResponseEntity<Dto>` / `ResponseEntity<List<Dto>>` with plain JSON — never `ResourceDataEntity`.
+5. **QueryService**: stateless, no `@RequestScope`, typed methods (`findAll`, `findByIdentity`, `find<Relation>`…). It does **not** implement `CommonService` — the deliberate exception to the convention in *Conventions* below.
+6. **DTOs only**: never return entities (lazy relations, JSON cycles, `userIdentity` exposure). Expose relations as IDs (e.g. `parentIdentity`).
+7. **Ownership (mandatory)**: a GET has no body, so `UserOwnershipRequestBodyAdvice` does **not** protect it. Always take the user from `AuthenticatedUser.getIdentity()` (throw `UserUnauthorizedException` if null), **never** from a request param, and filter every query by it. Load a record by ID with `findByIdentityAndUserIdentity`. A record of another user answers **404**, not 403.
+8. **Errors**: use the shared exceptions in `commons/exceptions` — `ResourceNotFoundException` (404) and `InvalidRequestParameterException` (400), both mapped in `ResourceExceptionHandler`. Validate params in the service (e.g. ranges) before hitting the repository.
+9. **Frontend**: the legacy `access*` endpoint stays as is for the initial screen load; only the secondary call (e.g. the combo `change` handler) switches to the new GET.
+
+Known gap: a non-numeric path/query param (`/accounts/abc`) raises `MethodArgumentTypeMismatchException`, which falls into the generic 500 handler.
+
 ## Conventions
 
 - Package/class names are English; comments and some log/exception strings are Portuguese — match the existing convention per file rather than normalizing.
